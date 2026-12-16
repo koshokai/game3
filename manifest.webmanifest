@@ -1,0 +1,17 @@
+{
+  "name": "机器人学徒",
+  "short_name": "机器人学徒",
+  "description": "给机器人厨师写“如果…就…”规则，学会条件、顺序和边界。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b2340",
+  "theme_color": "#1b2340",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
