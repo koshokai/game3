@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#1b2340">
+<meta name="theme-color" content="#2b2a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="机器人学徒">
-<meta name="description" content="给机器人厨师写“如果…就…”规则，学会条件、顺序和边界。">
+<meta name="description" content="给机关木人厨师写“如果…就…”规则，学会条件、顺序、否则和边界。">
 <title>机器人学徒</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -16,44 +16,49 @@
 <body>
 <div id="app">
 
+  <!-- 舞台：黄昏后厨 -->
+  <div id="stage">
+    <canvas id="kitchen"></canvas>
+    <div class="hud" id="hud" hidden>
+      <div class="hud-cell"><small>第 <span id="hud-lvl">1</span> 关</small><b id="hud-title"></b></div>
+      <div class="hud-cell right"><small id="hud-mode">试做</small><b><span id="hud-ok">0</span><span class="of" id="hud-of">/ 0</span></b></div>
+      <button class="icon-btn" id="btn-back" aria-label="返回">✕</button>
+    </div>
+    <div class="say" id="robot-say" hidden></div>
+    <div class="title-plaque" id="plaque">
+      <div class="seal">徒</div>
+      <h1>机器人学徒</h1>
+    </div>
+  </div>
+
   <section id="screen-start" class="screen active">
-    <div class="logo">🤖</div>
-    <h1>机器人学徒</h1>
-    <p class="tagline">你收了个机器人厨师当徒弟。<br>它特别听话——<b>只照你写的规则做，一个字都不多想</b>。</p>
-    <div class="goal-card">
-      <div><b>怎么玩</b>：写“如果……就……”规则卡，先试做，再开张</div>
-      <div><b>赢</b>：开张时每一份食材都处理对</div>
-      <div><b>注意</b>：开张会来没见过的食材，规则要经得起考验</div>
+    <p class="lead">你收了个机关木人当厨房学徒。它特别听话——<b>只照你写的规则做，一个字都不多想</b>。</p>
+    <div class="ledger-card">
+      <div class="kv"><span>玩法</span><b>写“如果……就……”规则卡，先试做，再开张</b></div>
+      <div class="kv"><span>过关</span><b>开张时每一份食材都处理对</b></div>
+      <div class="kv"><span>小心</span><b>开张会来没见过的食材，规则要经得起考验</b></div>
     </div>
     <div class="levels" id="levels"></div>
-    <button class="btn ghost" id="btn-dex-start">📖 徒弟闯祸图鉴</button>
+    <button class="btn ghost" id="btn-dex-start">徒弟闯祸图鉴</button>
   </section>
 
   <section id="screen-game" class="screen">
-    <header class="hud">
-      <div class="hud-item"><span class="hud-label">第</span><span id="hud-lvl" class="hud-val">1</span><span class="hud-label">关</span></div>
-      <div class="hud-item"><span class="hud-label" id="hud-title"></span></div>
-      <button class="icon-btn" id="btn-back" aria-label="返回">✕</button>
-    </header>
-    <div class="story" id="story"></div>
-    <div class="kitchen">
-      <div class="robot" id="robot">🤖</div>
-      <div class="robot-say" id="robot-say">师傅，规则写好了就点“试做”。</div>
-    </div>
+    <div class="rumor" id="story"></div>
     <div class="belt" id="belt"></div>
     <div class="rules" id="rules"></div>
     <button class="btn ghost" id="btn-add">＋ 添加一条规则</button>
     <div class="row">
-      <button class="btn ghost" id="btn-try">🧪 试做</button>
-      <button class="btn primary" id="btn-open">🔔 开张</button>
+      <button class="btn ghost" id="btn-try">试做</button>
+      <button class="btn primary" id="btn-open">开张</button>
     </div>
-    <div class="report" id="report" hidden></div>
+    <div class="row speed"><label><input type="checkbox" id="fast"> 快进</label></div>
+    <div class="info" id="report" hidden></div>
   </section>
 
   <section id="screen-msg" class="overlay" hidden>
-    <div class="panel">
-      <div class="night-art" id="msg-art">🎉</div>
-      <h2 id="msg-title"></h2>
+    <div class="panel paper">
+      <div class="big-seal" id="msg-art">成</div>
+      <div class="panel-title" id="msg-title"></div>
       <div id="msg-body" class="ledger"></div>
       <div class="row">
         <button class="btn ghost" id="btn-msg2" hidden></button>
@@ -63,14 +68,15 @@
   </section>
 
   <section id="screen-dex" class="overlay" hidden>
-    <div class="panel">
-      <h2>📖 徒弟闯祸图鉴</h2>
+    <div class="panel paper">
+      <div class="panel-title">徒弟闯祸图鉴</div>
       <div id="dex-list"></div>
       <button class="btn primary" id="btn-dex-close">关闭</button>
     </div>
   </section>
-  <div class="toast" id="toast"></div>
 </div>
+<script src="ink.js"></script>
+<script src="kitchen.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

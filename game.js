@@ -4,27 +4,27 @@
 
   // ---------------- 世界 ----------------
   const KINDS = {
-    meat: { em: "🥩", name: "肉" },
-    fish: { em: "🐟", name: "鱼" },
-    veg: { em: "🥬", name: "青菜" },
-    mush: { em: "🍄", name: "野蘑菇" },
+    meat: { name: "肉" },
+    fish: { name: "鱼" },
+    veg: { name: "青菜" },
+    mush: { name: "野蘑菇" },
   };
   const ACTS = {
-    fry: { em: "🍳", name: "下锅煎" },
-    serve: { em: "🍽️", name: "上菜" },
-    trash: { em: "🗑️", name: "扔掉" },
+    fry: { name: "下锅煎" },
+    serve: { name: "上菜" },
+    trash: { name: "扔掉" },
   };
   const OPS = ["<", "≤", "=", "≥", ">"];
   const F = (kind, bad, temp) => ({ kind, bad: !!bad, temp: temp == null ? 20 : temp });
 
   const BOSSES = {
-    literal: { face: "🧔", name: "猜心思大叔", motto: "机器人那么聪明，肯定懂我的意思。",
+    literal: { look: "b_literal", name: "猜心思大叔", motto: "机器人那么聪明，肯定懂我的意思。",
       lesson: "机器人不会猜你的意思。没有一条规则管的东西，它就<b>卡住不动</b>。每种情况都要写清楚。" },
-    order: { face: "🔀", name: "顺序无所谓先生", motto: "规则都写上了，先写哪条有什么关系？",
+    order: { look: "b_order", name: "顺序无所谓先生", motto: "规则都写上了，先写哪条有什么关系？",
       lesson: "机器人<b>从上往下</b>看规则，用<b>第一条</b>对得上的。“坏了就扔”这种更要紧的规则，要放在前面。" },
-    default: { face: "🤷", name: "差不多先生", motto: "试做都过了，规则差不多就行了。",
+    default: { look: "b_default", name: "差不多先生", motto: "试做都过了，规则差不多就行了。",
       lesson: "总会来没见过的东西。在最后加一条“<b>如果 任何食材 就……</b>”（也就是“否则”），告诉它不认识的怎么办。" },
-    boundary: { face: "📏", name: "大概齐小姐", motto: "大于 70、大于等于 70，差不多嘛。",
+    boundary: { look: "b_boundary", name: "大概齐小姐", motto: "大于 70、大于等于 70，差不多嘛。",
       lesson: "<b>正好在边界上</b>的那个数最容易出错。“≥ 70”包括 70，“> 70”不包括——差一个数，正好 70 度的肉就要多煎一回。" },
   };
 
@@ -109,14 +109,14 @@
   }
   function explain(x, got, want) {
     const n = KINDS[x.kind].name;
-    if (got === null) return "🤖 卡住了：没有一条规则管它";
+    if (got === null) return "卡住了：没有一条规则管它";
     if (want === "trash") {
-      if (x.bad) return got === "serve" ? "🤢 坏了的" + n + "上了桌，客人吃坏了肚子" : "🤢 坏了的" + n + "煎一煎还是坏的";
-      return got === "serve" ? "🤢 不认识的野蘑菇上了桌，太危险了" : "🤢 野蘑菇煎熟了也可能有毒";
+      if (x.bad) return got === "serve" ? "坏了的" + n + "上了桌，客人吃坏了肚子" : "坏了的" + n + "煎一煎还是坏的";
+      return got === "serve" ? "不认识的野蘑菇上了桌，太危险了" : "野蘑菇煎熟了也可能有毒";
     }
-    if (want === "fry") return got === "serve" ? "🤢 没熟的" + n + "上了桌" : "💸 好好的" + n + "被扔了";
-    if (got === "fry") return x.kind === "veg" ? "🔥 沙拉用的青菜被煎糊了" : "🔥 已经熟了还在煎，" + n + "煎老了，客人等太久";
-    return "💸 好好的" + n + "被扔了";
+    if (want === "fry") return got === "serve" ? "没熟的" + n + "上了桌" : "好好的" + n + "被扔了";
+    if (got === "fry") return x.kind === "veg" ? "沙拉用的青菜被煎糊了" : "已经熟了还在煎，" + n + "煎老了，客人等太久";
+    return "好好的" + n + "被扔了";
   }
 
   // ---------------- 存档 ----------------
@@ -128,10 +128,19 @@
 
   // ---------------- DOM ----------------
   const $ = (id) => document.getElementById(id);
+  const K = window.Kitchen;
+  K.init($("kitchen"));
   const screens = ["screen-start", "screen-game"];
-  function show(id) { screens.forEach((s) => $(s).classList.toggle("active", s === id)); window.scrollTo(0, 0); }
-  function msg(art, title, body, ok, alt) {
-    $("msg-art").textContent = art; $("msg-title").textContent = title; $("msg-body").innerHTML = body;
+  function show(id) {
+    screens.forEach((s) => $(s).classList.toggle("active", s === id));
+    const inGame = id === "screen-game";
+    $("plaque").hidden = inGame; $("hud").hidden = !inGame; $("robot-say").hidden = !inGame;
+    window.scrollTo(0, 0);
+  }
+  function say(t) { $("robot-say").textContent = t; }
+  function msg(art, title, body, ok, alt, tone) {
+    const a = $("msg-art"); a.textContent = art; a.className = "big-seal" + (tone ? " " + tone : "");
+    $("msg-title").textContent = title; $("msg-body").innerHTML = body;
     $("btn-msg").textContent = ok.label; $("btn-msg").onclick = () => { $("screen-msg").hidden = true; ok.fn && ok.fn(); };
     if (alt) { $("btn-msg2").hidden = false; $("btn-msg2").textContent = alt.label; $("btn-msg2").onclick = () => { $("screen-msg").hidden = true; alt.fn && alt.fn(); }; }
     else $("btn-msg2").hidden = true;
@@ -141,36 +150,37 @@
   function renderLevels() {
     $("levels").innerHTML = LEVELS.map((L, i) => {
       const open = i === 0 || save.stars[i - 1];
-      const st = save.stars[i] ? "⭐".repeat(save.stars[i]) : "";
+      const st = save.stars[i] ? "★".repeat(save.stars[i]) + "☆".repeat(3 - save.stars[i]) : "";
       return `<button class="lvl" data-i="${i}" ${open ? "" : "disabled"}><span class="num">${i + 1}</span>` +
-        `<span>${open ? L.title : "🔒 先过上一关"}</span><span class="stars">${st}</span></button>`;
+        `<span class="t">${open ? L.title : "先过上一关"}</span><span class="stars">${st}</span></button>`;
     }).join("");
     $("levels").querySelectorAll(".lvl").forEach((b) => (b.onclick = () => startLevel(+b.dataset.i)));
   }
 
   // ---------------- 关卡 ----------------
-  let L = null, LI = 0, rules = [], tries = 0, running = false;
+  let L = null, LI = 0, rules = [], tries = 0, running = false, runId = 0;
 
   function startLevel(i) {
+    runId++; running = false; setBusy(false);
     LI = i; L = LEVELS[i];
     rules = JSON.parse(JSON.stringify(L.starter)).map(normRule);
     tries = 0;
     $("hud-lvl").textContent = i + 1;
     $("hud-title").textContent = L.title;
+    $("hud-mode").textContent = "试做"; $("hud-ok").textContent = 0; $("hud-of").textContent = "/ " + L.sample.length;
     let story = L.story;
-    if (L.boss) { const b = BOSSES[L.boss]; story += `<br><br>${b.face} <b>${b.name}</b>：“${b.motto}”`; }
+    if (L.boss) { const b = BOSSES[L.boss]; story += `<span class="boss">门口站着<b>${b.name}</b>：“${b.motto}”</span>`; }
     $("story").innerHTML = story;
-    $("robot-say").textContent = rules.length ? "师傅，这几条规则是我自己抄的，您看看对不对？" : "师傅，规则卡是空的，您教教我？";
+    say(rules.length ? "师傅，这几条规则是我自己抄的，您看看对不对？" : "师傅，规则卡是空的，您教教我？");
     $("report").hidden = true;
+    K.clear(); K.load(L.sample, showTemp());
+    K.setBoss(L.boss ? BOSSES[L.boss].look : null);
     renderBelt(L.sample, "试做的食材");
     renderRules();
     show("screen-game");
   }
 
-  function normRule(r) {
-    r.c = r.c.map(normCond);
-    return r;
-  }
+  function normRule(r) { r.c = r.c.map(normCond); return r; }
   function normCond(c) {
     const out = { attr: c.attr };
     if (c.attr === "kind") out.val = c.val || L.kinds[0];
@@ -181,16 +191,15 @@
 
   const showTemp = () => L.attrs.includes("temp");
   function foodHTML(x, res, cls) {
-    const k = KINDS[x.kind];
-    return `<div class="food ${cls || ""}"><div class="em">${k.em}</div><div>${k.name}</div>` +
-      (x.bad ? `<div class="bad">🦠坏了</div>` : `<div class="act">新鲜</div>`) +
-      (showTemp() ? `<div class="act">🌡️${x.temp}°C</div>` : "") +
-      (res ? `<div class="act">${res.act ? ACTS[res.act].em + ACTS[res.act].name : "🤖卡住"}</div><div class="res">${res.ok ? "✅" : "❌"}</div>` : "") +
+    return `<div class="food ${cls || ""}"><div class="n">${KINDS[x.kind].name}</div>` +
+      (x.bad ? `<div class="b bad">坏了</div>` : `<div class="b">新鲜</div>`) +
+      (showTemp() ? `<div class="tp">${x.temp}°C</div>` : "") +
+      (res ? `<div class="a">${res.act ? ACTS[res.act].name : "卡住"}</div><div class="mark">${res.ok ? "对" : "错"}</div>` : "") +
       `</div>`;
   }
   function renderBelt(items, label) {
     $("belt").innerHTML = items.map((x) => foodHTML(x)).join("");
-    $("belt").setAttribute("aria-label", label);
+    $("belt").setAttribute("aria-label", label || "食材");
   }
 
   // ---------------- 规则编辑器 ----------------
@@ -201,10 +210,10 @@
     let rest = "";
     if (c.attr === "kind") {
       rest = `是 <select data-r="${ri}" data-c="${ci}" data-f="val">` +
-        L.kinds.map((k) => `<option value="${k}" ${k === c.val ? "selected" : ""}>${KINDS[k].em}${KINDS[k].name}</option>`).join("") + `</select>`;
+        L.kinds.map((k) => `<option value="${k}" ${k === c.val ? "selected" : ""}>${KINDS[k].name}</option>`).join("") + `</select>`;
     } else if (c.attr === "bad") {
       rest = `是 <select data-r="${ri}" data-c="${ci}" data-f="val">` +
-        `<option value="bad" ${c.val === "bad" ? "selected" : ""}>🦠坏了</option><option value="fresh" ${c.val === "fresh" ? "selected" : ""}>新鲜</option></select>`;
+        `<option value="bad" ${c.val === "bad" ? "selected" : ""}>坏了</option><option value="fresh" ${c.val === "fresh" ? "selected" : ""}>新鲜</option></select>`;
     } else if (c.attr === "temp") {
       rest = `<select data-r="${ri}" data-c="${ci}" data-f="op">` + OPS.map((o) => `<option ${o === c.op ? "selected" : ""}>${o}</option>`).join("") +
         `</select><input type="number" inputmode="numeric" data-r="${ri}" data-c="${ci}" data-f="val" value="${c.val}"> °C`;
@@ -214,18 +223,18 @@
   function renderRules() {
     const box = $("rules");
     box.innerHTML = rules.map((r, ri) => {
-      let conds = r.c.map((c, ci) => (ci ? `<span class="kw">且</span> ` : "") + condHTML(ri, ci, c) +
-        (ci ? ` <button class="add-and" data-r="${ri}" data-del="${ci}">✕</button>` : "")).join(" ");
+      const conds = r.c.map((c, ci) => (ci ? `<span class="kw">且</span> ` : "") + condHTML(ri, ci, c) +
+        (ci ? ` <button class="add-and" data-r="${ri}" data-del="${ci}" aria-label="去掉这个条件">✕</button>` : "")).join(" ");
       const canAnd = r.c.length < 2 && r.c[0].attr !== "any";
       return `<div class="rule"><div class="rule-head"><span class="idx">第 ${ri + 1} 条</span><span class="sp"></span>` +
         `<button data-up="${ri}" aria-label="上移" ${ri ? "" : "disabled"}>↑</button>` +
         `<button data-down="${ri}" aria-label="下移" ${ri < rules.length - 1 ? "" : "disabled"}>↓</button>` +
         `<button data-rm="${ri}" aria-label="删除">✕</button></div>` +
         `<div class="cond"><span class="kw">如果</span> ${conds} ${canAnd ? `<button class="add-and" data-and="${ri}">＋且</button>` : ""}</div>` +
-        `<div class="cond act"><span class="kw then">就</span> <select data-r="${ri}" data-f="act">` +
-        Object.keys(ACTS).map((a) => `<option value="${a}" ${a === r.act ? "selected" : ""}>${ACTS[a].em}${ACTS[a].name}</option>`).join("") +
+        `<div class="cond"><span class="kw then">就</span> <select data-r="${ri}" data-f="act">` +
+        Object.keys(ACTS).map((a) => `<option value="${a}" ${a === r.act ? "selected" : ""}>${ACTS[a].name}</option>`).join("") +
         `</select></div></div>`;
-    }).join("") || `<div class="story">还没有规则。点下面“添加一条规则”。</div>`;
+    }).join("") || `<div class="empty">还没有规则。点下面“添加一条规则”。</div>`;
 
     box.querySelectorAll("select, input").forEach((el) => {
       el.onchange = () => {
@@ -245,117 +254,155 @@
     box.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { rules.splice(+b.dataset.rm, 1); renderRules(); }));
     box.querySelectorAll("[data-and]").forEach((b) => (b.onclick = () => { const r = rules[+b.dataset.and]; r.c.push(normCond({ attr: L.attrs.find((a) => a !== "any" && a !== r.c[0].attr) || L.attrs[0] })); renderRules(); }));
     box.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { rules[+b.dataset.r].c.splice(+b.dataset.del, 1); renderRules(); }));
-    $("btn-add").disabled = rules.length >= MAX_RULES;
+    $("btn-add").disabled = running || rules.length >= MAX_RULES;
+    if (running) setBusy(true);
   }
 
   function addRule() {
-    if (rules.length >= MAX_RULES) return;
+    if (rules.length >= MAX_RULES || running) return;
     rules.push({ c: [normCond({ attr: L.attrs[0] })], act: "serve" });
     renderRules();
   }
+  function setBusy(b) {
+    $("btn-try").disabled = $("btn-open").disabled = $("btn-add").disabled = b;
+    $("rules").querySelectorAll("select, input, button").forEach((el) => { if (b) el.disabled = true; });
+    if (!b && L) renderRulesSafe();
+  }
+  let rerendering = false;
+  function renderRulesSafe() { if (rerendering) return; rerendering = true; renderRules(); rerendering = false; }
+  function fire(ri) { $("rules").querySelectorAll(".rule").forEach((el, i) => el.classList.toggle("fire", i === ri)); }
 
   // ---------------- 运行 ----------------
-  function run(items, real) {
+  async function run(items, real) {
     if (running) return;
-    running = true;
-    $("btn-try").disabled = $("btn-open").disabled = true;
+    running = true; const id = ++runId;
+    setBusy(true);
     $("report").hidden = true;
     const results = items.map((x) => {
       const r = robot(rules, x), want = L.truth(x);
       return { x, act: r.act, rule: r.rule, want, ok: r.act === want };
     });
-    const belt = $("belt");
-    belt.innerHTML = items.map((x) => foodHTML(x)).join("");
-    const bot = $("robot");
-    let k = 0;
-    $("robot-say").textContent = real ? "开张啦！客人来了！" : "试做开始！";
-    const step = () => {
-      if (k > 0) {
-        const r = results[k - 1];
-        const el = belt.children[k - 1];
-        el.outerHTML = foodHTML(r.x, r, r.ok ? "right" : "wrong");
-      }
-      if (k >= results.length) { running = false; $("btn-try").disabled = $("btn-open").disabled = false; return finish(results, real); }
-      const el = belt.children[k];
-      el.classList.add("now");
-      el.scrollIntoView({ block: "nearest", inline: "center" });
-      bot.classList.remove("work"); void bot.offsetWidth; bot.classList.add("work");
-      const r = results[k];
-      $("robot-say").textContent = r.rule >= 0 ? `第 ${r.rule + 1} 条规则对得上 → ${ACTS[r.act].name}` : "没有规则管这个……我不知道怎么办！";
-      k++;
-      setTimeout(step, 380);
-    };
-    step();
+    renderBelt(items);
+    K.clear(); K.load(items, showTemp());
+    $("hud-mode").textContent = real ? "开张" : "试做"; $("hud-ok").textContent = 0; $("hud-of").textContent = "/ " + items.length;
+    say(real ? "开张啦！客人来了！" : "试做开始！");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    await new Promise((r) => setTimeout(r, 500 / K.speed));
+    let good = 0;
+    for (let i = 0; i < results.length; i++) {
+      if (id !== runId) return;
+      const r = results[i], el = $("belt").children[i];
+      el.classList.add("now"); el.scrollIntoView({ block: "nearest", inline: "center" });
+      fire(r.rule);
+      say(r.rule >= 0 ? `第 ${r.rule + 1} 条对得上 → ${ACTS[r.act].name}` : "没有一条规则管这个……我不知道怎么办！");
+      await K.process(r.x, r, r.want);
+      if (id !== runId) return;
+      el.outerHTML = foodHTML(r.x, r, r.ok ? "right" : "wrong");
+      if (r.ok) good++;
+      $("hud-ok").textContent = good;
+    }
+    fire(-1);
+    running = false; setBusy(false);
+    finish(results, real);
   }
 
   function finish(results, real) {
     const bad = results.filter((r) => !r.ok);
     const rep = $("report");
     rep.innerHTML = `<b>${real ? "开张结果" : "试做结果"}：${results.length - bad.length} / ${results.length} 份做对了</b>` +
-      bad.map((r) => `<div class="bad-line">${KINDS[r.x.kind].em}${KINDS[r.x.kind].name}${r.x.bad ? "（坏了）" : ""}${showTemp() ? " " + r.x.temp + "°C" : ""}：${explain(r.x, r.act, r.want)}` +
+      bad.map((r) => `<div class="bad-line">${KINDS[r.x.kind].name}${r.x.bad ? "（坏了）" : ""}${showTemp() ? " " + r.x.temp + "°C" : ""}：${explain(r.x, r.act, r.want)}` +
         (r.rule >= 0 ? `（用的是第 ${r.rule + 1} 条）` : "") + `</div>`).join("");
     rep.hidden = false;
-    rep.scrollIntoView({ block: "nearest" });
     if (!real) {
-      $("robot-say").textContent = bad.length ? "师傅，我好像做错了……" : "试做全对！要不要开张？开张会来新的食材哦。";
+      K.cheer(!bad.length);
+      say(bad.length ? "师傅，我好像做错了……下面有记录。" : "试做全对！要不要开张？开张会来新的食材哦。");
       return;
     }
     tries++;
     if (!bad.length) {
+      K.cheer(true);
       const stars = tries === 1 ? 3 : tries === 2 ? 2 : 1;
       save.stars[LI] = Math.max(save.stars[LI] || 0, stars);
       if (L.boss) save.dex[L.boss] = true;
-      if (LI === LEVELS.length - 1) save.dex.master = true;
+      const last = LI === LEVELS.length - 1;
+      if (last) save.dex.master = true;
       persist();
-      $("robot-say").textContent = "师傅，全做对了！";
+      say("师傅，全做对了！");
       const b = L.boss ? BOSSES[L.boss] : null;
-      const body = (b ? `<div>识破 ${b.face} <b>${b.name}</b>！</div><div class="small">${b.lesson}</div>` : "") +
-        `<div>${"⭐".repeat(stars)}${tries === 1 ? "　一次开张就全对！" : ""}</div>` +
-        (LI === LEVELS.length - 1 ? `<div class="small">机器人出师了。你写的规则，它在没见过的食材上也全做对——这说明你把道理讲清楚了，不是碰巧。</div>` : "");
+      const body = (b ? `<div>识破了<b>${b.name}</b>！</div><div class="small">${b.lesson}</div>` : "") +
+        `<div class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>` + (tries === 1 ? `<div class="small">一次开张就全对！</div>` : "") +
+        (last ? `<div class="small">机关木人出师了。你写的规则，它在没见过的食材上也全做对——这说明你把道理讲清楚了，不是碰巧。</div>` : "");
       const next = LI + 1 < LEVELS.length;
-      msg(LI === LEVELS.length - 1 ? "🎓" : "🎉", LI === LEVELS.length - 1 ? "徒弟出师了！" : "开张成功！", body,
+      const pop = () => msg(last ? "师" : "成", last ? "徒弟出师了！" : "开张成功！", body,
         next ? { label: "下一关", fn: () => startLevel(LI + 1) } : { label: "回到首页", fn: home },
-        next ? { label: "回到首页", fn: home } : null);
+        next ? { label: "回到首页", fn: home } : null, "jade");
+      if (b) K.bossBeaten().then(() => setTimeout(pop, 400)); else setTimeout(pop, 900);
     } else {
-      $("robot-say").textContent = "师傅，客人不高兴了……";
-      // 指出是哪种误区惹的祸
+      K.cheer(false);
+      say("师傅，客人不高兴了……");
       let who = L.boss;
       if (!who) {
         if (bad.some((r) => r.act === null)) who = "default";
         else if (bad.some((r) => !r.x.bad && (r.x.kind === "meat" || r.x.kind === "fish") && Math.abs(r.x.temp - 70) <= 1)) who = "boundary";
         else who = "order";
       }
-      const b = who ? BOSSES[who] : null;
-      msg("😣", "开张出事了", `<div>${bad.length} 份没做对，看看下面的记录。</div>` +
-        (b ? `<div class="lesson">${b.face} <b>${b.name}</b>说过：“${b.motto}”<br>${b.lesson}</div>` : ""), { label: "改规则", fn: null });
+      const b = BOSSES[who];
+      setTimeout(() => msg("错", "开张出事了", `<div>${bad.length} 份没做对，看看下面的记录。</div>` +
+        `<div class="lesson"><b>${b.name}</b>说过：“${b.motto}”<br>${b.lesson}</div>`, { label: "改规则", fn: () => rep.scrollIntoView({ block: "nearest" }) }, null, "purple"), 700);
     }
   }
 
-  function home() { renderLevels(); show("screen-start"); }
+  function home() { runId++; running = false; renderLevels(); show("screen-start"); K.setBoss(null); demo(); }
 
+  // 首页：木人自己在后厨忙
+  async function demo() {
+    const id = ++runId;
+    const pool = [F("meat"), F("veg"), F("fish"), F("veg", 1), F("mush"), F("meat", 1), F("fish"), F("veg")];
+    const truth = LEVELS[2].truth;
+    while (id === runId) {
+      const items = pool.slice().sort(() => Math.random() - 0.5).slice(0, 5);
+      K.clear(); K.load(items, false);
+      for (const x of items) {
+        await new Promise((r) => setTimeout(r, 700));
+        if (id !== runId) return;
+        const t = truth(x);
+        await K.process(x, { act: t, rule: 0 }, t);
+        if (id !== runId) return;
+      }
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  }
+
+  const portraits = {};
+  function portraitOf(k) {
+    if (!portraits[k]) portraits[k] = k === "master" ? K.robotPortrait() : window.Ink.portrait(BOSSES[k].look);
+    return portraits[k];
+  }
   function openDex() {
     const list = Object.entries(BOSSES).map(([k, b]) => {
       const got = !!save.dex[k];
-      return `<div class="dex-item ${got ? "" : "locked"}"><div class="face">${b.face}</div><div><b>${got ? b.name : "？？？"}</b>` +
+      return `<div class="dex-item ${got ? "" : "locked"}"><img alt="" src="${portraitOf(k)}"><div><b>${got ? b.name : "？？？"}</b>` +
         `<p>${got ? "“" + b.motto + "”" : "过关后收录"}</p>${got ? `<p>${b.lesson}</p>` : ""}</div></div>`;
     });
     const m = !!save.dex.master;
-    list.push(`<div class="dex-item ${m ? "" : "locked"}"><div class="face">🎓</div><div><b>${m ? "出师的徒弟" : "？？？"}</b>` +
-      `<p>${m ? "你能把规则讲到连机器人都不会做错。会写规则的人，才是真的懂了。" : "通过最后一关后收录"}</p></div></div>`);
+    list.push(`<div class="dex-item ${m ? "" : "locked"}"><img alt="" src="${portraitOf("master")}"><div><b>${m ? "出师的徒弟" : "？？？"}</b>` +
+      `<p>${m ? "你能把规则讲到连机关木人都不会做错。会写规则的人，才是真的懂了。" : "通过最后一关后收录"}</p></div></div>`);
     $("dex-list").innerHTML = list.join("");
     $("screen-dex").hidden = false;
   }
 
   // ---------------- 事件 ----------------
   $("btn-add").onclick = addRule;
-  $("btn-try").onclick = () => { renderBelt(L.sample); run(L.sample, false); };
+  $("btn-try").onclick = () => run(L.sample, false);
   $("btn-open").onclick = () => run(L.hidden, true);
   $("btn-back").onclick = home;
   $("btn-dex-start").onclick = openDex;
   $("btn-dex-close").onclick = () => { $("screen-dex").hidden = true; };
+  $("fast").onchange = (e) => { K.speed = e.target.checked ? 2.6 : 1; };
   renderLevels();
+  demo();
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  window.__robot = { LEVELS, robot, get rules() { return rules; }, set rules(r) { rules = r; renderRules(); } };
+  window.__robot = { LEVELS, robot, get running() { return running; }, get rules() { return rules; }, set rules(r) { rules = r; renderRules(); } };
 })();
