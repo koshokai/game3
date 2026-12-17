@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120c09">
+<title>机器人学徒 · 画面样品</title>
+<style>
+  :root { --ink: #1d1510; --paper: #efe3c9; --cinnabar: #b8321f; --gold: #d9a85a; }
+  html, body { margin: 0; height: 100%; background: #120c09; overflow: hidden; }
+  body { font-family: "NotoSerifSC", serif; color: var(--paper); -webkit-font-smoothing: antialiased; }
+  canvas { display: block; position: fixed; inset: 0; }
+
+  #ui { position: fixed; inset: 0; pointer-events: none; }
+  #title { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top));
+    font-family: "MaShanZheng", serif; font-size: 30px; letter-spacing: .08em; color: #f3e6c8;
+    text-shadow: 0 2px 10px rgba(0,0,0,.7); display: flex; align-items: center; gap: 8px; opacity: .95; }
+  #title .seal { font-size: 15px; width: 24px; height: 24px; display: grid; place-items: center; color: #f6e8cc;
+    background: var(--cinnabar); border-radius: 3px; box-shadow: inset 0 0 0 2px rgba(255,235,210,.35); transform: rotate(-4deg); }
+
+  /* rule cards: paper slips pinned over the scene */
+  #cards { position: absolute; display: flex; gap: 12px; }
+  .card { position: relative; width: 168px; padding: 14px 14px 12px; color: var(--ink);
+    background: var(--slip) center / 260px auto, #eadcc0; font-family: "MaShanZheng", serif;
+    clip-path: polygon(0 3%, 6% 0, 22% 2%, 40% 0, 63% 2%, 80% 0, 100% 2%, 99% 30%, 100% 62%, 98% 100%, 70% 98%, 48% 100%, 24% 98%, 2% 100%, 0 70%, 1% 36%);
+    box-shadow: 0 10px 22px rgba(0,0,0,.45); transition: transform .45s cubic-bezier(.2,.9,.3,1.2), filter .4s, opacity .4s;
+    transform: rotate(var(--rot, -1.5deg)); filter: brightness(.9) sepia(.15); }
+  .card-wrap { position: relative; animation: float 5.5s ease-in-out infinite; }
+  .card-wrap:nth-child(2) { animation-delay: -2.2s; }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+  .card-wrap::before { content: ""; position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; z-index: 2;
+    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f6d48d, #9a6a2a 60%, #4a2c10); box-shadow: 0 2px 3px rgba(0,0,0,.6); }
+  .card .no { display: block; font-size: 15px; color: #7a5a44; letter-spacing: .1em; margin-bottom: 4px; }
+  .card p { margin: 0; font-size: 25px; line-height: 1.32; white-space: nowrap; }
+  .card .kw { color: #6b4e3a; font-size: 19px; margin-right: 4px; }
+  .card .act { color: var(--cinnabar); }
+  .card .mark { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; display: grid; place-items: center;
+    font-size: 26px; color: #fbe9d4; background: var(--cinnabar); border-radius: 4px; opacity: 0; transform: scale(1.8) rotate(-12deg);
+    transition: opacity .18s, transform .25s cubic-bezier(.3,1.6,.5,1); box-shadow: inset 0 0 0 2px rgba(255,230,200,.35); }
+  .card .strike { position: absolute; left: 10px; right: 10px; top: 54%; height: 7px; border-radius: 4px; background: rgba(29,21,16,.78);
+    transform: scaleX(0) rotate(-3deg); transform-origin: left; transition: transform .35s ease-out; }
+  .card.check { transform: rotate(0deg) translateY(-6px) scale(1.06); filter: brightness(1.08) sepia(0);
+    box-shadow: 0 0 0 2px rgba(255,200,120,.55), 0 0 34px 6px rgba(255,170,80,.55), 0 14px 26px rgba(0,0,0,.5); }
+  .card.yes .mark { opacity: 1; transform: scale(1) rotate(-8deg); }
+  .card.no { opacity: .62; filter: brightness(.75) sepia(.3); }
+  .card.no .strike { transform: scaleX(1) rotate(-3deg); }
+
+  #caption { position: absolute; left: 50%; bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px)); transform: translateX(-50%);
+    width: min(92vw, 640px); text-align: center; font-size: 18px; line-height: 1.5; letter-spacing: .06em; color: #f4e7cb;
+    text-shadow: 0 1px 2px #000, 0 0 18px rgba(0,0,0,.9); transition: opacity .5s; }
+  #caption::after { content: ""; display: block; margin: 8px auto 0; width: 120px; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, transparent, rgba(240,200,140,.75), transparent); }
+  #fade { position: absolute; inset: 0; background: #0c0806; opacity: 1; transition: opacity .9s; }
+
+  /* portrait phones: cards across the top; landscape: a column on the left */
+  @media (orientation: portrait) {
+    #title { font-size: 24px; }
+    #cards { left: 0; right: 0; justify-content: center; top: max(58px, calc(env(safe-area-inset-top) + 46px)); gap: 10px; }
+    .card { width: auto; padding: 9px 13px 8px; }
+    .card .no { font-size: 12px; margin-bottom: 1px; }
+    .card p { display: inline; font-size: 21px; }
+    .card p + p { margin-left: 6px; }
+    .card .kw { font-size: 16px; margin-right: 2px; }
+    .card .mark { width: 28px; height: 28px; font-size: 19px; right: 6px; top: 6px; bottom: auto; }
+    #caption { font-size: 16px; }
+  }
+  @media (orientation: landscape) {
+    #cards { left: max(28px, env(safe-area-inset-left)); top: 96px; flex-direction: column; gap: 18px; }
+    #title { font-size: 34px; left: 28px; top: 22px; }
+    .card { width: 196px; padding: 16px 18px 14px; }
+    .card p { font-size: 29px; }
+    #caption { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div id="title">机器人学徒<span class="seal">徒</span></div>
+  <div id="cards">
+    <div class="card-wrap"><div class="card" id="card1" style="--rot:-2deg">
+      <span class="no">第一条</span>
+      <p><span class="kw">如果</span>是蔬菜</p>
+      <p><span class="kw">就</span><span class="act">上桌</span></p>
+      <i class="strike"></i><b class="mark">对</b>
+    </div></div>
+    <div class="card-wrap"><div class="card" id="card2" style="--rot:1.6deg">
+      <span class="no">第二条</span>
+      <p><span class="kw">如果</span>坏了</p>
+      <p><span class="kw">就</span><span class="act">扔掉</span></p>
+      <i class="strike"></i><b class="mark">对</b>
+    </div></div>
+  </div>
+  <div id="caption"></div>
+  <div id="fade"></div>
+</div>
+<script src="vendor/pixi.min.js"></script>
+<script src="vendor/pixi-filters.js"></script>
+<script src="assets.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
