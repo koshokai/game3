@@ -503,7 +503,7 @@
 
   const portraits = {};
   function portraitOf(k) {
-    if (!portraits[k]) portraits[k] = k === "master" ? K.robotPortrait() : window.Ink.portrait(BOSSES[k].look);
+    if (!portraits[k]) portraits[k] = k === "master" ? K.robotPortrait() : K.bossPortrait(BOSSES[k].look);
     return portraits[k];
   }
   function openDex() {

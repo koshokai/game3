@@ -1,0 +1,12 @@
+{
+  "name": "robot-apprentice",
+  "private": true,
+  "description": "机器人学徒 — build tooling only; the game itself is static files",
+  "scripts": {
+    "build": "esbuild src/kitchen3d.js --bundle --format=iife --minify --target=es2020 --legal-comments=eof --outfile=kitchen.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "three": "0.170.0"
+  }
+}

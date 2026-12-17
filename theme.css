@@ -1,0 +1,135 @@
+/* 机器人学徒 · 现代卡通厨房主题
+   Loaded after style.css: same layout, new look. Rules read as program blocks
+   (blue “如果”, green “就”, coloured action pills), panels are clean rounded cards. */
+@font-face { font-family: "ZCOOLKuaiLe"; src: url(assets/fonts/ZCOOLKuaiLe-subset.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "NotoSansSC"; src: url(assets/fonts/NotoSansSC-subset.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --ink: #2a2d36; --ink2: #6b6f7c; --paper: #fffaf2; --paper2: #f6efe3; --line: #ece2d2;
+  --seal: #ef6a3a; --seal-d: #c44c22; --gold: #ffb020; --gold2: #ffe3a3; --purple: #8a4fd0; --jade: #2fb36a;
+  --blue: #3d79e0; --blue-d: #2a5bb3; --green: #2fb36a; --green-d: #23864f; --orange: #f29a2e; --red: #e2504a;
+  --serif: "ZCOOLKuaiLe", "NotoSansSC", sans-serif;
+  --sans: "NotoSansSC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --fiber: none;
+}
+body { font-family: var(--sans); background: #1e1714; }
+#app { background: #2a1f1a; box-shadow: 0 0 60px rgba(0, 0, 0, .6); }
+
+/* title logo */
+.title-plaque { animation: bob 4s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
+.tp-rope { display: none; }
+.tp-board { background: none; box-shadow: none; padding: 6px 26px 10px; }
+.title-plaque h1 {
+  font-family: "ZCOOLKuaiLe", var(--sans); font-weight: 400; font-size: 40px; letter-spacing: 4px; color: #fff; background: none;
+  -webkit-text-stroke: 0; text-shadow: 0 3px 0 #d9541f, 0 6px 0 rgba(120, 40, 10, .35), 0 10px 24px rgba(0, 0, 0, .35); filter: none;
+}
+.seal { font-family: "ZCOOLKuaiLe", var(--sans); font-weight: 400; background: var(--blue); color: #fff; border-radius: 12px; right: -18px; bottom: -6px;
+  box-shadow: 0 4px 0 var(--blue-d), 0 8px 16px rgba(0, 0, 0, .3); transform: rotate(10deg); }
+
+/* HUD: glass pills */
+.knob { background: rgba(255, 255, 255, .92); color: var(--ink); font-family: var(--sans); font-weight: 700; box-shadow: 0 3px 0 rgba(0, 0, 0, .18), 0 6px 14px rgba(0, 0, 0, .25); }
+.hud-plaque, .hud-score, .fast-tok { background: rgba(255, 255, 255, .92) !important; box-shadow: 0 3px 0 rgba(0, 0, 0, .15), 0 6px 14px rgba(0, 0, 0, .22) !important; border: 0 !important; }
+.hud-title { font-family: "ZCOOLKuaiLe", var(--sans); color: var(--ink); text-shadow: none; font-size: 19px; letter-spacing: 0; }
+.lv-seal, .mode-seal { font-family: var(--sans); background: var(--orange) !important; border-radius: 12px !important; box-shadow: none !important; color: #fff; }
+.mode-seal { border-radius: 8px !important; padding: 2px 7px; }
+.hud-score .num { font-family: var(--sans); color: var(--ink); }
+.hud-score .num b { color: var(--ink); text-shadow: none; }
+.hud-score .num i { color: var(--ink2); }
+.fast-tok { color: var(--ink2) !important; font-family: var(--sans) !important; font-weight: 700; }
+.fast input:checked + .fast-tok { background: var(--orange) !important; color: #fff !important; }
+
+/* robot speech bubble */
+.say { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .25)); }
+.say .face { background: #2a2d36; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--orange); }
+.say-text { background: #fff !important; color: var(--ink); border-radius: 18px !important; font-family: var(--sans); box-shadow: none !important; border: 0 !important; }
+
+/* bottom sheet: a clean card instead of a scroll */
+.sheet { background: var(--paper) !important; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .3) !important; }
+.rod { background: none !important; box-shadow: none !important; }
+.rod::before, .rod::after { display: none !important; }
+.grip i { background: #d6cbbb !important; box-shadow: none !important; }
+.slip, .order, .report { background: #fff !important; border: 1px solid var(--line) !important; border-radius: 16px !important; box-shadow: 0 2px 0 rgba(0, 0, 0, .04), 0 6px 16px rgba(80, 50, 20, .08) !important; }
+.slip::after, .order .pin, .rule .nail { display: none !important; }
+.lead, .order-text { font-family: var(--sans); color: var(--ink); }
+.lead b, .order-text b { color: var(--seal-d); }
+.kv { border-color: var(--line) !important; }
+.kv span { background: var(--blue) !important; border-radius: 8px !important; box-shadow: none !important; font-family: var(--sans); }
+
+/* level list */
+.lvl { background: #fff !important; border: 1px solid var(--line) !important; border-radius: 16px !important; box-shadow: 0 3px 0 #e5d9c6, 0 8px 18px rgba(80, 50, 20, .08) !important; color: var(--ink); }
+.lvl .num { background: var(--blue) !important; color: #fff; border-radius: 50% !important; font-family: "ZCOOLKuaiLe", var(--sans); box-shadow: 0 3px 0 var(--blue-d) !important; }
+.lvl .t { font-family: var(--sans); font-weight: 800; color: var(--ink); }
+.lvl:disabled { background: #f1ece4 !important; box-shadow: none !important; }
+.lvl:disabled .num { background: #c9c1b4 !important; box-shadow: none !important; }
+.stars i.on { background: var(--gold) !important; }
+
+/* buttons */
+.btn { font-family: "ZCOOLKuaiLe", var(--sans); font-weight: 400; letter-spacing: 2px; border-radius: 16px !important; border: 0 !important; }
+.btn.plaque { background: #fff !important; color: var(--ink) !important; box-shadow: 0 4px 0 #d8ccb8, 0 8px 16px rgba(0, 0, 0, .12) !important; text-shadow: none !important; }
+.btn.stamp { background: linear-gradient(180deg, #ff8a4a, #ef6a3a) !important; color: #fff !important; box-shadow: 0 4px 0 var(--seal-d), 0 8px 18px rgba(200, 70, 20, .35) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, .2) !important; }
+.btn.stamp::after { display: none !important; }
+.btn:active:not(:disabled) { transform: translateY(3px); }
+.actions { background: linear-gradient(180deg, rgba(255, 250, 242, 0), var(--paper) 30%) !important; }
+
+/* run bar: ingredient cards and the rule strip */
+.food { background: #fff !important; border: 1px solid var(--line) !important; border-radius: 14px !important; box-shadow: 0 3px 0 #e5d9c6 !important; }
+.food .n { font-family: var(--sans); font-weight: 800; color: var(--ink); }
+.food.now { box-shadow: 0 0 0 3px var(--orange), 0 6px 16px rgba(240, 140, 40, .35) !important; }
+.mini { background: #fff !important; border: 0 !important; border-radius: 20px !important; box-shadow: 0 2px 0 #e0d4c0 !important; font-family: var(--sans); color: var(--ink); }
+.mini b { background: var(--blue) !important; color: #fff !important; border-radius: 50% !important; }
+.mini em { color: var(--green-d) !important; font-style: normal; font-weight: 800; }
+.mini.fire { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(255, 176, 32, .6) !important; }
+
+/* rules as program blocks */
+.rule { background: #fff !important; border: 0 !important; border-radius: 16px !important; box-shadow: 0 3px 0 #dfd3bf, 0 8px 18px rgba(80, 50, 20, .08) !important; border-left: 10px solid var(--blue) !important; }
+.rule:nth-child(odd), .rule:nth-child(even) { transform: none !important; }
+.rule.fire { box-shadow: 0 0 0 3px var(--gold), 0 0 24px 4px rgba(255, 176, 32, .55) !important; }
+.rule-no { background: var(--blue) !important; color: #fff !important; border-radius: 12px !important; box-shadow: 0 3px 0 var(--blue-d) !important; font-family: var(--sans); transform: none !important; }
+.rule-no b { font-family: "ZCOOLKuaiLe", var(--sans); font-weight: 400; }
+.kw { white-space: nowrap; flex: none; font-family: var(--sans) !important; font-weight: 900; color: #fff !important; background: var(--blue); border-radius: 10px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+.kw.and { background: var(--orange); }
+.kw.then { background: var(--green); }
+.w { font-family: var(--sans); color: var(--ink2); font-weight: 700; }
+.chip { font-family: var(--sans) !important; font-weight: 800 !important; border-radius: 20px !important; border: 0 !important; background: #eef3fc !important; color: var(--blue-d) !important;
+  box-shadow: inset 0 0 0 2px #c9d8f3, 0 3px 0 #c9d8f3 !important; text-shadow: none !important; }
+.chip::before { display: none !important; }
+.chip::after { border-top-color: currentColor !important; opacity: .55; }
+.chip.val { background: var(--blue) !important; color: #fff !important; box-shadow: 0 3px 0 var(--blue-d) !important; }
+.chip.rot { background: var(--purple) !important; color: #fff !important; box-shadow: 0 3px 0 #6a3aa8 !important; }
+.chip.fresh { background: var(--green) !important; color: #fff !important; box-shadow: 0 3px 0 var(--green-d) !important; }
+.chip.op { background: var(--orange) !important; color: #fff !important; box-shadow: 0 3px 0 #c97a1c !important; }
+.chip.any { background: #fff4e0 !important; color: #a8641a !important; box-shadow: inset 0 0 0 2px #f6d6a0, 0 3px 0 #f6d6a0 !important; }
+.chip.act { color: #fff !important; }
+.act-serve { background: var(--green) !important; box-shadow: 0 3px 0 var(--green-d) !important; }
+.act-fry { background: var(--orange) !important; box-shadow: 0 3px 0 #c97a1c !important; }
+.act-trash { background: var(--red) !important; box-shadow: 0 3px 0 #b33a35 !important; }
+.chip.add-and { background: transparent !important; color: var(--ink2) !important; box-shadow: inset 0 0 0 2px #d9cfbf !important; border-style: dashed !important; }
+.chip.picking { box-shadow: 0 0 0 3px var(--gold) !important; }
+.mv { background: #f3ede3 !important; border-radius: 12px !important; box-shadow: 0 3px 0 #ddd1bd !important; border: 0 !important; color: var(--ink2) !important; }
+.rm { background: #fff !important; color: var(--red) !important; box-shadow: 0 2px 8px rgba(0, 0, 0, .15) !important; }
+.add-rule { font-family: var(--sans) !important; font-weight: 800; border-radius: 16px !important; border: 2px dashed #d2c6b2 !important; background: transparent !important; color: var(--ink2) !important; }
+.rep-seal { background: var(--green) !important; border-radius: 12px !important; font-family: var(--sans) !important; }
+.rep-seal.bad { background: var(--red) !important; }
+
+/* picker tray */
+.pk-tray { background: #fff !important; border-radius: 20px !important; box-shadow: 0 16px 40px rgba(0, 0, 0, .35) !important; border: 0 !important; }
+.pk-tray::after { border-bottom-color: #fff !important; border-top-color: #fff !important; }
+.tok { font-family: var(--sans) !important; font-weight: 800; background: #f3eee6 !important; color: var(--ink) !important; border-radius: 14px !important; border: 0 !important; box-shadow: 0 3px 0 #ddd1bd !important; }
+.tok.on { background: var(--blue) !important; color: #fff !important; box-shadow: 0 3px 0 var(--blue-d) !important; }
+
+/* message panels */
+.panel, .scroll-panel { background: var(--paper) !important; border-radius: 24px !important; border: 0 !important; box-shadow: 0 20px 50px rgba(0, 0, 0, .45) !important; }
+.scroll-panel::before, .scroll-panel::after { display: none !important; }
+.panel-title { font-family: "ZCOOLKuaiLe", var(--sans) !important; font-weight: 400; color: var(--ink) !important; }
+.big-seal { font-family: "ZCOOLKuaiLe", var(--sans) !important; font-weight: 400; background: var(--green) !important; color: #fff !important; border-radius: 50% !important; transform: none !important;
+  box-shadow: 0 5px 0 var(--green-d), 0 10px 24px rgba(0, 0, 0, .25) !important; }
+.big-seal.purple { background: var(--purple) !important; box-shadow: 0 5px 0 #6a3aa8, 0 10px 24px rgba(0, 0, 0, .25) !important; }
+.big-seal.jade { background: var(--orange) !important; box-shadow: 0 5px 0 #c97a1c, 0 10px 24px rgba(0, 0, 0, .25) !important; }
+.ledger, .ledger .lesson, .who-line, .boss-line { font-family: var(--sans); color: var(--ink); }
+.dex-item { background: #fff !important; border-radius: 16px !important; border: 1px solid var(--line) !important; }
+.dex-item img { background: radial-gradient(circle at 50% 40%, #fff6e8, #f0e2cc) !important; border-radius: 14px !important; }
+.boss-line img, .who-line img { background: #fff6e8; border-radius: 50%; }
+.kw { width: auto !important; min-width: 0; letter-spacing: 0 !important; text-shadow: none !important; font-size: 15px !important; padding: 4px 9px !important; }
+.food .mark { border-radius: 50% !important; transform: none !important; font-family: var(--sans) !important; font-weight: 900; box-shadow: 0 2px 0 rgba(0, 0, 0, .2) !important; }
+.food.right .mark { background: var(--green) !important; }
+.food.wrong .mark { background: var(--red) !important; }
