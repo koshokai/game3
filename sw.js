@@ -1,5 +1,5 @@
 // 离线缓存：装到手机上以后没网也能玩
-const CACHE = "robot-chef-v2";
+const CACHE = "robot-chef-v3";
 const FILES = ["./", "index.html", "style.css", "ink.js", "kitchen.js", "game.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
